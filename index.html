@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTF Cuys — Generador de Muestras</title>
+<link rel="icon" type="image/x-icon" href="cuys_logo.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Bebas+Neue&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@700;800&family=Roboto+Condensed:wght@700&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #0f1115; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 415px; min-width: 365px; background: #181b22; border-right: 1px solid #2e3444; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; padding: 14px; gap: 12px; }
+  .header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid #2e3444; }
+  .header h1 { font-size: 1.08rem; font-weight: 700; }
+  .badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 99px; background: #78350f44; color: #fbbf24; border: 1px solid #92400e; }
+  .badge.ok { color: #34d399; border-color: #065f46; background: #064e3b44; }
+
+  .base-box { background: #1e2536; border: 1px solid #f59e0b88; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .base-box-title { font-size: 0.78rem; font-weight: 700; color: #fbbf24; display: flex; justify-content: space-between; }
+
+  .file-native { width: 100%; background: #0f1115; border: 1px solid #3b4254; border-radius: 7px; padding: 6px; color: #e2e8f0; font-size: 0.78rem; cursor: pointer; }
+  .file-native::file-selector-button { background: #d97706; color: #fff; border: none; padding: 6px 10px; border-radius: 5px; font-weight: 600; cursor: pointer; margin-right: 8px; }
+  .file-native.blue::file-selector-button { background: #3b82f6; }
+
+  .base-status-list { font-size: 0.74rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .base-ok { color: #34d399; font-weight: 600; }
+  .base-missing { color: #f87171; }
+
+  .card { background: #222631; border: 1px solid #2e3444; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .card-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .model-btn { background: #181b22; border: 1px solid #2e3444; color: #f1f5f9; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+  .model-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+
+  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .swatch { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #ffffff33; cursor: pointer; }
+  .swatch.active { border: 3px solid #38bdf8; transform: scale(1.12); }
+
+  .color-custom-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #94a3b8; }
+  input[type="color"] { width: 34px; height: 26px; border: none; border-radius: 6px; background: transparent; cursor: pointer; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 8px; border: none; font-size: 0.83rem; font-weight: 600; cursor: pointer; text-decoration: none; color: #fff; }
+  .btn-primary { background: #3b82f6; }
+  .btn-success { background: #10b981; }
+  .btn-secondary { background: #181b22; border: 1px solid #2e3444; color: #f1f5f9; }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+
+  .scale-stepper { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .scale-stepper input[type="range"] { flex: 1; }
+
+  input[type="text"], select { width: 100%; background: #181b22; border: 1px solid #2e3444; color: #f1f5f9; padding: 7px 10px; border-radius: 7px; font-size: 0.84rem; outline: none; }
+  input[type="text"]:focus, select:focus { border-color: #3b82f6; }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; }
+  input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #181b22; padding: 3px; border-radius: 8px; border: 1px solid #2e3444; }
+  .tab { padding: 6px; text-align: center; font-size: 0.8rem; font-weight: 600; border-radius: 6px; cursor: pointer; color: #94a3b8; }
+  .tab.active { background: #3b82f6; color: #fff; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.83rem; gap: 8px; }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: #3b82f6; cursor: pointer; flex-shrink: 0; }
+
+  .zone-asset-box { background: #181b22; border: 1px solid #2e3444; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .zone-asset-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: #cbd5e1; font-weight: 600; }
+  .zone-asset-meta { font-size: 0.72rem; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .verify-box { background: #181b22; border: 1px solid #2e3444; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; background: radial-gradient(circle at center, #1e222d 0%, #0d0f14 100%); position: relative; }
+  .topbar { padding: 10px 18px; background: #14171f; border-bottom: 1px solid #2e3444; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hint { font-size: 0.78rem; color: #94a3b8; }
+  .export-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .canvas-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px; overflow: hidden; }
+  canvas { max-width: 100%; max-height: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); cursor: grab; }
+  canvas.resizing { cursor: nwse-resize; }
+  canvas.skewing { cursor: ns-resize; }
+  canvas.rotating { cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+
+  .font-preview-box { background: #181b22; border: 1px solid #2e3444; border-radius: 7px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .font-sample { font-size: 1.15rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .custom-font-row { display: flex; gap: 6px; }
+  .font-msg { font-size: 0.71rem; color: #94a3b8; }
+
+  /* Pantalla de bienvenida con video Cuy_intro.mp4 */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(9, 11, 16, 0.94);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+  }
+  .intro-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .intro-card {
+    width: 100%;
+    max-width: 880px;
+    background: #181b22;
+    border: 1px solid #f59e0b66;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .intro-video-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050608;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #2e3444;
+  }
+  .intro-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .intro-unmute-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: rgba(15, 17, 21, 0.85);
+    color: #fbbf24;
+    border: 1px solid #f59e0b88;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .intro-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .intro-caption {
+    font-size: 0.82rem;
+    color: #94a3b8;
+  }
+  .intro-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Asistente Cuys tipo Clippy en esquina inferior derecha */
+  .cuys-helper {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: 310px;
+  }
+  .cuys-bubble {
+    position: relative;
+    background: #fffbeb;
+    color: #1e293b;
+    border: 2px solid #f59e0b;
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    font-size: 0.8rem;
+    line-height: 1.38;
+  }
+  .cuys-bubble::after {
+    content: "";
+    position: absolute;
+    right: 28px;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    background: #fffbeb;
+    border-right: 2px solid #f59e0b;
+    border-bottom: 2px solid #f59e0b;
+    transform: rotate(45deg);
+  }
+  .cuys-bubble-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #b45309;
+    margin-bottom: 4px;
+  }
+  .cuys-close-btn {
+    background: transparent;
+    border: none;
+    color: #92400e;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .cuys-bubble-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 7px;
+  }
+  .cuys-next-btn {
+    background: #f59e0b;
+    color: #111827;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cuys-next-btn:hover { background: #d97706; color: #fff; }
+  .cuys-avatar-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+    transition: transform 0.18s ease;
+  }
+  .cuys-avatar-btn:hover { transform: scale(1.06) translateY(-2px); }
+  .cuys-avatar-btn img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    display: block;
+  }
+  .cuys-helper.minimized .cuys-bubble { display: none; }
+  .cuys-helper.minimized .cuys-avatar-btn img { width: 68px; height: 68px; }
+</style>
+</head>
+<body>
+
+  <!-- Intro de bienvenida en 16:9 (pausada al abrir, arranca al mover el mouse) -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Bienvenida Cuy Maker">
+    <div class="intro-card">
+      <div class="intro-video-wrap">
+        <video id="introVideo" src="Cuy_intro.mp4" playsinline preload="auto"></video>
+        <button type="button" id="introUnmuteBtn" class="intro-unmute-btn" style="display:none;">🔊 Activar sonido</button>
+      </div>
+      <div class="intro-footer">
+        <span class="intro-caption">Mové el mouse para iniciar la presentación de Cuy's DTF</span>
+        <div class="intro-actions">
+          <button type="button" id="replayIntroBtn" class="btn btn-secondary btn-sm">↻ Repetir</button>
+          <button type="button" id="enterAppBtn" class="btn btn-success">Entrar al muestrario →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="header">
+      <h1>👕 Muestrario DTF</h1>
+      <span id="statusBadge" class="badge">0/4 Bases</span>
+    </div>
+
+    <div id="baseLoaderBox" class="base-box">
+      <div class="base-box-title">
+        <span>Cargar los 4 Renders Base (Ctrl+A)</span>
+        <span id="baseCountText">0 de 4</span>
+      </div>
+      <input type="file" id="baseFilesInput" accept="image/*" multiple class="file-native">
+      <div class="base-status-list">
+        <span id="st-hombre-alg" class="base-missing">• Algodón Hombre</span>
+        <span id="st-mujer-alg" class="base-missing">• Algodón Mujer</span>
+        <span id="st-hombre-piq" class="base-missing">• Piqué hombre</span>
+        <span id="st-mujer-piq" class="base-missing">• Piqué Mujer</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. Modelo y Tela</div>
+      <div class="grid-2">
+        <button type="button" class="model-btn active" data-model="Algodón Hombre">Algodón Hombre</button>
+        <button type="button" class="model-btn" data-model="Algodón Mujer">Algodón Mujer</button>
+        <button type="button" class="model-btn" data-model="Piqué hombre">Piqué Hombre</button>
+        <button type="button" class="model-btn" data-model="Piqué Mujer">Piqué Mujer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Color de Remera</span>
+        <span id="colorNameLabel" style="color:#fff; font-weight:600;">Blanco</span>
+      </div>
+      <div class="swatches" id="swatchContainer"></div>
+      <div class="color-custom-row">
+        <input type="color" id="customColorPicker" value="#ffffff">
+        <span>Color personalizado</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Logo General / Base</div>
+      <input type="file" id="logoInput" accept="image/*" class="file-native blue">
+      <div id="logoLoadedInfo" style="font-size:0.76rem; color:#94a3b8; text-align:center;">
+        Ningún logo general cargado todavía
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>4. Proporción, Sesgo y Posición</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="saveCalibBtn">💾 Guardar pos.</button>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-target="sisa">Sisa (Izquierda)</div>
+        <div class="tab" data-target="espalda">Espalda (Derecha)</div>
+      </div>
+
+      <div id="sisaControls">
+        <div class="switch-row" style="margin-bottom:6px;">
+          <label for="toggleSisaLogo" style="cursor:pointer;">Mostrar logo en Sisa</label>
+          <input type="checkbox" id="toggleSisaLogo" checked>
+        </div>
+
+        <div class="zone-asset-box" style="margin-bottom:8px;">
+          <div class="zone-asset-header">
+            <span>Logo propio de Sisa (opcional)</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearSisaLogoBtn">Usar general</button>
+          </div>
+          <input type="file" id="sisaLogoInput" accept="image/*" class="file-native blue">
+          <div id="sisaLogoInfo" class="zone-asset-meta">
+            <span>Origen: Logo general</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Proporción logo Sisa</span><span id="valSisaScale">100%</span></div>
+          <div class="scale-stepper">
+            <button type="button" class="btn btn-secondary btn-sm" id="sisaScaleMinus">-</button>
+            <input type="range" id="sisaScale" min="20" max="250" value="100">
+            <button type="button" class="btn btn-secondary btn-sm" id="sisaScalePlus">+</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="sisaScaleReset">100%</button>
+          </div>
+        </div>
+        <div class="slider-row" style="margin-top:6px;">
+          <div class="slider-label"><span>Sesgo / Inclinación (Skew Y)</span><span id="valSisaSkew">10°</span></div>
+          <input type="range" id="sisaSkew" min="-35" max="35" value="10">
+        </div>
+        <div class="slider-row" style="margin-top:6px;">
+          <div class="slider-label"><span>Rotación Sisa</span><span id="valSisaRot">-3°</span></div>
+          <input type="range" id="sisaRot" min="-30" max="30" value="-3">
+        </div>
+      </div>
+
+      <div id="espaldaControls" style="display:none;">
+        <div class="zone-asset-box" style="margin-bottom:8px;">
+          <div class="zone-asset-header">
+            <span>Logo propio de Espalda (opcional)</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearEspaldaLogoBtn">Usar general</button>
+          </div>
+          <input type="file" id="espaldaLogoInput" accept="image/*" class="file-native blue">
+          <div id="espaldaLogoInfo" class="zone-asset-meta">
+            <span>Origen: Logo general</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Proporción logo Espalda</span><span id="valEspaldaScale">100%</span></div>
+          <div class="scale-stepper">
+            <button type="button" class="btn btn-secondary btn-sm" id="espaldaScaleMinus">-</button>
+            <input type="range" id="espaldaScale" min="30" max="250" value="100">
+            <button type="button" class="btn btn-secondary btn-sm" id="espaldaScalePlus">+</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="espaldaScaleReset">100%</button>
+          </div>
+        </div>
+        <div class="slider-row" style="margin-top:6px;">
+          <div class="slider-label"><span>Sesgo / Inclinación (Skew Y)</span><span id="valEspaldaSkew">8°</span></div>
+          <input type="range" id="espaldaSkew" min="-35" max="35" value="8">
+        </div>
+        <div class="slider-row" style="margin-top:6px;">
+          <div class="slider-label"><span>Rotación Espalda</span><span id="valEspaldaRot">2°</span></div>
+          <input type="range" id="espaldaRot" min="-30" max="30" value="2">
+        </div>
+      </div>
+
+      <!-- Verificación y formato circular real -->
+      <div class="verify-box">
+        <div class="switch-row">
+          <label for="circularSisaCheck" style="cursor:pointer;">Logo circular en Sisa</label>
+          <input type="checkbox" id="circularSisaCheck">
+        </div>
+        <div class="switch-row">
+          <label for="circularEspaldaCheck" style="cursor:pointer;">Logo circular en Espalda</label>
+          <input type="checkbox" id="circularEspaldaCheck">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Encuadre / Zoom dentro del círculo</span><span id="valCircleZoom">100%</span></div>
+          <input type="range" id="circleZoomSlider" min="50" max="150" value="100">
+        </div>
+        <div class="switch-row">
+          <label for="ringGuideCheck" style="cursor:pointer;">Aro guía de verificación en pantalla</label>
+          <input type="checkbox" id="ringGuideCheck" checked>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">5. Nombre en Sisa (Arrastrable)</div>
+      <div class="switch-row">
+        <label for="toggleName" style="cursor:pointer;">Incluir nombre en la sisa</label>
+        <input type="checkbox" id="toggleName">
+      </div>
+
+      <div id="nameOptionsBox" style="display:none; flex-direction:column; gap:8px; margin-top:4px;">
+        <input type="text" id="nameText" placeholder="Ej: Cata / Juan" value="Juan">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span style="font-size:0.74rem; color:#94a3b8;">Podés mover el texto directo con el mouse.</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetNamePosBtn">Centrar en sisa</button>
+        </div>
+
+        <div>
+          <div class="slider-label" style="margin-bottom:3px;"><span>Tipografía rápida</span></div>
+          <select id="fontSelect"></select>
+        </div>
+
+        <div>
+          <div class="slider-label" style="margin-bottom:3px;">
+            <span>Cualquier Google Font (catálogo infinito)</span>
+            <a href="https://fonts.google.com/" target="_blank" rel="noopener" style="color:#60a5fa; text-decoration:none;">Explorar en Google ↗</a>
+          </div>
+          <div class="custom-font-row">
+            <input type="text" id="customFontInput" placeholder="Ej: Lobster, Permanent Marker, Caveat...">
+            <button type="button" class="btn btn-primary btn-sm" id="applyCustomFontBtn">Cargar</button>
+          </div>
+          <div id="customFontMsg" class="font-msg" style="margin-top:3px;">Escribí el nombre exacto de una fuente de Google Fonts.</div>
+        </div>
+
+        <div class="font-preview-box">
+          <span id="fontSamplePreview" class="font-sample">Juan</span>
+          <a id="downloadFontLink" href="https://fonts.google.com/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">⬇️ Bajar Font</a>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="slider-label"><span>Color texto</span></div>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:3px;">
+              <input type="color" id="nameColor" value="#111111">
+              <button type="button" class="btn btn-secondary btn-sm" id="autoTextColorBtn">Auto</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Tamaño letra</span><span id="valNameSize">22px</span></div>
+            <input type="range" id="nameSize" min="12" max="55" value="22">
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="hint">💡 Punto <strong>azul</strong>: escala | <strong>celeste</strong>: sesga | <strong>violeta</strong>: rota | Arrastrá para mover.</div>
+      <div class="export-group">
+        <button type="button" class="btn btn-secondary" id="openIntroBtn">🎬 Ver intro</button>
+        <button type="button" class="btn btn-success" id="dlSisaBtn">⬇️ Descargar Sisa</button>
+        <button type="button" class="btn btn-success" id="dlEspaldaBtn">⬇️ Descargar Espalda</button>
+        <button type="button" class="btn btn-primary" id="dlBothBtn">⬇️ Ambas Juntas</button>
+      </div>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="mockupCanvas" width="1400" height="800"></canvas>
+    </div>
+  </main>
+
+  <!-- Asistente Cuys tipo Clippy -->
+  <div id="cuysHelper" class="cuys-helper" aria-live="polite">
+    <div id="cuysBubble" class="cuys-bubble">
+      <div class="cuys-bubble-header">
+        <span>🐹 Tip de Cuy's DTF</span>
+        <button type="button" id="cuysCloseBtn" class="cuys-close-btn" title="Minimizar asistente">×</button>
+      </div>
+      <div id="cuysTipText">Recordá quitarle la humedad a la prenda antes de estampar de 3" a 4" segundos.</div>
+      <div class="cuys-bubble-footer">
+        <button type="button" id="cuysNextBtn" class="cuys-next-btn">Otro consejo 🎲</button>
+      </div>
+    </div>
+    <button type="button" id="cuysAvatarBtn" class="cuys-avatar-btn" title="Clic para mostrar o cambiar consejo">
+      <img src="cuys_logo.png" alt="Asistente Cuy's DTF">
+    </button>
+  </div>
+
+<script>
+const introOverlay = document.getElementById("introOverlay");
+const introVideo = document.getElementById("introVideo");
+const introUnmuteBtn = document.getElementById("introUnmuteBtn");
+const enterAppBtn = document.getElementById("enterAppBtn");
+const replayIntroBtn = document.getElementById("replayIntroBtn");
+const openIntroBtn = document.getElementById("openIntroBtn");
+
+let introStartedByMouse = false;
+
+function startIntroOnMouseMove() {
+  if (introStartedByMouse || introOverlay.classList.contains("hidden")) return;
+  introStartedByMouse = true;
+  introVideo.muted = false;
+  introUnmuteBtn.style.display = "none";
+
+  try {
+    const playPromise = introVideo.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(function() {
+        introVideo.muted = true;
+        introUnmuteBtn.style.display = "inline-block";
+        introVideo.play().catch(function() {});
+      });
+    }
+  } catch (e) {}
+
+  window.removeEventListener("mousemove", startIntroOnMouseMove);
+}
+
+function closeIntro() {
+  try { introVideo.pause(); } catch (e) {}
+  window.removeEventListener("mousemove", startIntroOnMouseMove);
+  introOverlay.classList.add("hidden");
+  introOverlay.style.display = "none";
+}
+
+function showIntro() {
+  introStartedByMouse = false;
+  introOverlay.style.display = "flex";
+  introOverlay.classList.remove("hidden");
+  introUnmuteBtn.style.display = "none";
+  try {
+    introVideo.pause();
+    introVideo.currentTime = 0;
+  } catch (e) {}
+  window.addEventListener("mousemove", startIntroOnMouseMove);
+}
+
+if (introUnmuteBtn) {
+  introUnmuteBtn.addEventListener("click", function() {
+    introVideo.muted = false;
+    introVideo.currentTime = 0;
+    introVideo.play().catch(function() {});
+    introUnmuteBtn.style.display = "none";
+  });
+}
+
+if (enterAppBtn) enterAppBtn.addEventListener("click", closeIntro);
+if (replayIntroBtn) {
+  replayIntroBtn.addEventListener("click", function() {
+    introVideo.currentTime = 0;
+    introVideo.play().catch(function() {});
+  });
+}
+if (openIntroBtn) openIntroBtn.addEventListener("click", showIntro);
+if (introVideo) introVideo.addEventListener("ended", closeIntro);
+
+window.addEventListener("DOMContentLoaded", function() {
+  try {
+    window.moveTo(0, 0);
+    window.resizeTo(screen.availWidth, screen.availHeight);
+  } catch (e) {}
+  showIntro();
+});
+
+const MODEL_FILES = {
+  "Algodón Hombre": "Algodón Hombre.png",
+  "Algodón Mujer": "Algodón Mujer.png",
+  "Piqué hombre": "Piqué hombre.png",
+  "Piqué Mujer": "Piqué Mujer.png"
+};
+
+const MODEL_STATUS_IDS = {
+  "Algodón Hombre": "st-hombre-alg",
+  "Algodón Mujer": "st-mujer-alg",
+  "Piqué hombre": "st-hombre-piq",
+  "Piqué Mujer": "st-mujer-piq"
+};
+
+const PALETTE = [
+  { name: "Blanco", hex: "#ffffff" },
+  { name: "Negro", hex: "#222428" },
+  { name: "Gris Melange", hex: "#9ca3af" },
+  { name: "Gris Topo", hex: "#4b5563" },
+  { name: "Azul Marino", hex: "#172554" },
+  { name: "Azul Francia", hex: "#1d4ed8" },
+  { name: "Celeste", hex: "#38bdf8" },
+  { name: "Rojo", hex: "#dc2626" },
+  { name: "Bordo", hex: "#7f1d1d" },
+  { name: "Verde Benetton", hex: "#15803d" },
+  { name: "Verde Militar", hex: "#3f4a3c" },
+  { name: "Amarillo", hex: "#facc15" },
+  { name: "Naranja", hex: "#f97316" },
+  { name: "Arena / Beige", hex: "#e7d8c1" }
+];
+
+const FONTS = [
+  { label: "Montserrat Bold (Moderna)", family: "'Montserrat', 'Arial Black', sans-serif", gf: "Montserrat" },
+  { label: "Poppins Bold (Redondeada)", family: "'Poppins', 'Segoe UI', sans-serif", gf: "Poppins" },
+  { label: "Bebas Neue (Deportiva)", family: "'Bebas Neue', 'Impact', sans-serif", gf: "Bebas+Neue" },
+  { label: "Oswald Bold (Condensada)", family: "'Oswald', 'Arial Narrow', sans-serif", gf: "Oswald" },
+  { label: "Anton (Impacto)", family: "'Anton', 'Impact', sans-serif", gf: "Anton" },
+  { label: "Roboto Condensed (Clara)", family: "'Roboto Condensed', 'Arial', sans-serif", gf: "Roboto+Condensed" },
+  { label: "Dancing Script (Cursiva Amigable)", family: "'Dancing Script', 'Segoe Script', cursive", gf: "Dancing+Script" },
+  { label: "Great Vibes (Cursiva Elegante)", family: "'Great Vibes', 'Brush Script MT', cursive", gf: "Great+Vibes" },
+  { label: "Alex Brush (Caligrafía Fina)", family: "'Alex Brush', 'Segoe Script', cursive", gf: "Alex+Brush" },
+  { label: "Pacifico (Retro)", family: "'Pacifico', 'Comic Sans MS', cursive", gf: "Pacifico" },
+  { label: "Satisfy (Firma)", family: "'Satisfy', 'Segoe Script', cursive", gf: "Satisfy" },
+  { label: "Cinzel (Clásica)", family: "'Cinzel', 'Georgia', serif", gf: "Cinzel" },
+  { label: "Playfair Display (Serif)", family: "'Playfair Display', 'Times New Roman', serif", gf: "Playfair+Display" },
+  { label: "Arial Black (Local Windows)", family: "'Arial Black', sans-serif", gf: null },
+  { label: "Segoe Script (Local Windows)", family: "'Segoe Script', cursive", gf: null },
+  { label: "Georgia Bold (Local Windows)", family: "'Georgia', serif", gf: null }
+];
+
+const CUYS_TIPS = [
+  "Recordá quitarle la humedad a la prenda antes de estampar de 3\" a 4\" segundos.",
+  "Referencia habitual DTF: probá alrededor de 155°C–165°C durante 12 a 15 segundos con presión firme y pareja (ajustá según tu film y prensa).",
+  "En piqué y telas con textura, mantené firme la presión y hacé una pre-plancha breve para asentar bien las fibras.",
+  "Respetá el tiempo de enfriado o despegado que pida tu film DTF antes de dar el planchado final de sellado.",
+  "Para el sellado final (curado extra de lavado), usá papel teflón o siliconado y unos 5 segundos extra.",
+  "Revisá que no queden costuras, botones ni cierres justo debajo del plato para evitar marcas desparejas.",
+  "En prendas oscuras o de colores intensos, verificá el contraste de textos y contornos antes de mandar a corte o plancha."
+];
+
+const loadedDynamicFonts = {};
+
+const state = {
+  currentModel: "Algodón Hombre",
+  shirtColor: "#ffffff",
+  baseImages: {},
+  logoImg: null,
+  customLogos: {
+    sisa: null,
+    espalda: null
+  },
+  showSisaLogo: true,
+  activeEditTarget: "sisa",
+  showGuides: true,
+  circular: {
+    sisa: false,
+    espalda: false,
+    zoom: 1.0,
+    ringGuide: true
+  },
+  calib: {
+    sisa: { x: 0.305, y: 0.37, scale: 1.0, skewY: 10, rot: -3 },
+    espalda: { x: 0.745, y: 0.42, scale: 1.0, skewY: 8, rot: 2 }
+  },
+  name: {
+    enabled: false,
+    text: "Juan",
+    fontIndex: 0,
+    customFontName: "",
+    customFontFamily: "",
+    color: "#111111",
+    size: 22,
+    freePos: false,
+    x: 0.305,
+    y: 0.425
+  }
+};
+
+try {
+  const saved = localStorage.getItem("dtf_cuys_calib_v3");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed.sisa && parsed.espalda) state.calib = parsed;
+    if (parsed.namePos && typeof parsed.namePos.x === "number") {
+      state.name.freePos = !!parsed.namePos.freePos;
+      state.name.x = parsed.namePos.x;
+      state.name.y = parsed.namePos.y;
+    }
+  }
+} catch (e) {}
+
+const canvas = document.getElementById("mockupCanvas");
+const ctx = canvas.getContext("2d");
+const statusBadge = document.getElementById("statusBadge");
+const baseCountText = document.getElementById("baseCountText");
+const shirtBuffer = document.createElement("canvas");
+const shirtCtx = shirtBuffer.getContext("2d");
+
+const zoneCircleBuffers = {
+  sisa: document.createElement("canvas"),
+  espalda: document.createElement("canvas")
+};
+
+const hitBoxes = {
+  sisa: null,
+  espalda: null,
+  name: null
+};
+
+// Lógica del Asistente Cuys
+const cuysHelper = document.getElementById("cuysHelper");
+const cuysTipText = document.getElementById("cuysTipText");
+const cuysNextBtn = document.getElementById("cuysNextBtn");
+const cuysCloseBtn = document.getElementById("cuysCloseBtn");
+const cuysAvatarBtn = document.getElementById("cuysAvatarBtn");
+let lastTipIndex = 0;
+
+function showRandomTip() {
+  if (CUYS_TIPS.length <= 1) return;
+  let nextIdx = Math.floor(Math.random() * CUYS_TIPS.length);
+  if (nextIdx === lastTipIndex) {
+    nextIdx = (nextIdx + 1) % CUYS_TIPS.length;
+  }
+  lastTipIndex = nextIdx;
+  cuysTipText.textContent = CUYS_TIPS[nextIdx];
+}
+
+cuysNextBtn.addEventListener("click", function(e) {
+  e.stopPropagation();
+  showRandomTip();
+});
+
+cuysCloseBtn.addEventListener("click", function(e) {
+  e.stopPropagation();
+  cuysHelper.classList.add("minimized");
+});
+
+cuysAvatarBtn.addEventListener("click", function() {
+  if (cuysHelper.classList.contains("minimized")) {
+    cuysHelper.classList.remove("minimized");
+  } else {
+    showRandomTip();
+  }
+});
+
+setInterval(function() {
+  if (!cuysHelper.classList.contains("minimized")) {
+    showRandomTip();
+  }
+}, 18000);
+
+function refreshBaseIndicators() {
+  const count = Object.keys(state.baseImages).length;
+  baseCountText.textContent = count + " de 4";
+  statusBadge.textContent = count === 4 ? "4/4 Bases Listas" : count + "/4 Bases";
+  statusBadge.className = count === 4 ? "badge ok" : "badge";
+
+  Object.keys(MODEL_STATUS_IDS).forEach(function(modelName) {
+    const el = document.getElementById(MODEL_STATUS_IDS[modelName]);
+    if (!el) return;
+    if (state.baseImages[modelName]) {
+      el.textContent = "✓ " + modelName;
+      el.className = "base-ok";
+    } else {
+      el.textContent = "• " + modelName;
+      el.className = "base-missing";
+    }
+  });
+}
+
+// Paleta
+const swatchContainer = document.getElementById("swatchContainer");
+const colorNameLabel = document.getElementById("colorNameLabel");
+const customColorPicker = document.getElementById("customColorPicker");
+
+PALETTE.forEach(function(c, idx) {
+  const btn = document.createElement("div");
+  btn.className = "swatch" + (idx === 0 ? " active" : "");
+  btn.style.backgroundColor = c.hex;
+  btn.title = c.name;
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".swatch").forEach(function(s) { s.classList.remove("active"); });
+    btn.classList.add("active");
+    state.shirtColor = c.hex;
+    customColorPicker.value = c.hex;
+    colorNameLabel.textContent = c.name;
+    autoAdjustTextColorIfNeeded();
+    render();
+  });
+  swatchContainer.appendChild(btn);
+});
+
+customColorPicker.addEventListener("input", function(e) {
+  document.querySelectorAll(".swatch").forEach(function(s) { s.classList.remove("active"); });
+  state.shirtColor = e.target.value;
+  colorNameLabel.textContent = e.target.value.toUpperCase();
+  autoAdjustTextColorIfNeeded();
+  render();
+});
+
+// Casilla para mostrar/ocultar logo en Sisa
+document.getElementById("toggleSisaLogo").addEventListener("change", function(e) {
+  state.showSisaLogo = e.target.checked;
+  render();
+});
+
+// Verificación circular
+document.getElementById("circularSisaCheck").addEventListener("change", function(e) {
+  state.circular.sisa = e.target.checked;
+  render();
+});
+document.getElementById("circularEspaldaCheck").addEventListener("change", function(e) {
+  state.circular.espalda = e.target.checked;
+  render();
+});
+document.getElementById("circleZoomSlider").addEventListener("input", function(e) {
+  const pct = parseInt(e.target.value, 10);
+  state.circular.zoom = pct / 100;
+  document.getElementById("valCircleZoom").textContent = pct + "%";
+  render();
+});
+document.getElementById("ringGuideCheck").addEventListener("change", function(e) {
+  state.circular.ringGuide = e.target.checked;
+  render();
+});
+
+// Fuentes
+const fontSelect = document.getElementById("fontSelect");
+const fontSamplePreview = document.getElementById("fontSamplePreview");
+const downloadFontLink = document.getElementById("downloadFontLink");
+const customFontInput = document.getElementById("customFontInput");
+const customFontMsg = document.getElementById("customFontMsg");
+
+FONTS.forEach(function(f, idx) {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = f.label;
+  fontSelect.appendChild(opt);
+});
+
+function getActiveFontSpec() {
+  if (state.name.customFontFamily && state.name.customFontName) {
+    return {
+      family: state.name.customFontFamily,
+      specimenUrl: "https://fonts.google.com/specimen/" + encodeURIComponent(state.name.customFontName.trim().replace(/\s+/g, "+")),
+      canDownload: true
+    };
+  }
+  const f = FONTS[state.name.fontIndex];
+  return {
+    family: f.family,
+    specimenUrl: f.gf ? ("https://fonts.google.com/specimen/" + f.gf) : "#",
+    canDownload: !!f.gf
+  };
+}
+
+function updateFontUI(shouldRender) {
+  const spec = getActiveFontSpec();
+  fontSamplePreview.style.fontFamily = spec.family;
+  fontSamplePreview.textContent = state.name.text || "Muestra";
+
+  if (spec.canDownload) {
+    downloadFontLink.href = spec.specimenUrl;
+    downloadFontLink.style.opacity = "1";
+    downloadFontLink.style.pointerEvents = "auto";
+    downloadFontLink.textContent = "⬇️ Bajar Font";
+  } else {
+    downloadFontLink.href = "#";
+    downloadFontLink.style.opacity = "0.5";
+    downloadFontLink.style.pointerEvents = "none";
+    downloadFontLink.textContent = "Instalada en PC";
+  }
+
+  if (document.fonts) {
+    document.fonts.load("bold 24px " + spec.family).then(function() { render(); });
+  }
+  if (shouldRender) render();
+}
+
+fontSelect.addEventListener("change", function(e) {
+  state.name.fontIndex = parseInt(e.target.value, 10);
+  state.name.customFontName = "";
+  state.name.customFontFamily = "";
+  customFontMsg.textContent = "Usando fuente del selector rápido.";
+  updateFontUI(true);
+});
+
+function loadDynamicGoogleFont(rawName) {
+  const clean = (rawName || "").trim().replace(/\s+/g, " ");
+  if (!clean) return;
+
+  const queryName = clean.split(" ").map(encodeURIComponent).join("+");
+  const cssFamily = "'" + clean.replace(/'/g, "") + "', sans-serif";
+
+  if (!loadedDynamicFonts[clean]) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=" + queryName + ":wght@400;700;900&display=swap";
+    document.head.appendChild(link);
+    loadedDynamicFonts[clean] = true;
+  }
+
+  state.name.customFontName = clean;
+  state.name.customFontFamily = cssFamily;
+  customFontMsg.textContent = "Cargando '" + clean + "' desde Google Fonts...";
+  updateFontUI(true);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function() {
+      document.fonts.load("bold 28px " + cssFamily).then(function() {
+        customFontMsg.textContent = "Lista: '" + clean + "' (botón Bajar Font habilitado).";
+        render();
+      });
+    });
+  }
+}
+
+document.getElementById("applyCustomFontBtn").addEventListener("click", function() {
+  loadDynamicGoogleFont(customFontInput.value);
+});
+
+customFontInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    loadDynamicGoogleFont(customFontInput.value);
+  }
+});
+
+// Nombre
+document.getElementById("toggleName").addEventListener("change", function(e) {
+  state.name.enabled = e.target.checked;
+  document.getElementById("nameOptionsBox").style.display = e.target.checked ? "flex" : "none";
+  render();
+});
+
+document.getElementById("nameText").addEventListener("input", function(e) {
+  state.name.text = e.target.value;
+  fontSamplePreview.textContent = e.target.value || "Muestra";
+  render();
+});
+
+document.getElementById("resetNamePosBtn").addEventListener("click", function() {
+  state.name.freePos = false;
+  render();
+});
+
+document.getElementById("nameColor").addEventListener("input", function(e) {
+  state.name.color = e.target.value;
+  render();
+});
+
+document.getElementById("autoTextColorBtn").addEventListener("click", function() {
+  const hex = state.shirtColor.replace("#", "");
+  const luma = 0.299 * parseInt(hex.substr(0,2),16) + 0.587 * parseInt(hex.substr(2,2),16) + 0.114 * parseInt(hex.substr(4,2),16);
+  state.name.color = luma < 128 ? "#ffffff" : "#111111";
+  document.getElementById("nameColor").value = state.name.color;
+  render();
+});
+
+function autoAdjustTextColorIfNeeded() {
+  const hex = state.shirtColor.replace("#", "");
+  const luma = 0.299 * parseInt(hex.substr(0,2),16) + 0.587 * parseInt(hex.substr(2,2),16) + 0.114 * parseInt(hex.substr(4,2),16);
+  if (luma < 75 && state.name.color.toLowerCase() === "#111111") {
+    state.name.color = "#ffffff";
+    document.getElementById("nameColor").value = "#ffffff";
+  } else if (luma > 200 && state.name.color.toLowerCase() === "#ffffff") {
+    state.name.color = "#111111";
+    document.getElementById("nameColor").value = "#111111";
+  }
+}
+
+document.getElementById("nameSize").addEventListener("input", function(e) {
+  state.name.size = parseInt(e.target.value, 10);
+  document.getElementById("valNameSize").textContent = state.name.size + "px";
+  render();
+});
+
+// Modelos
+document.querySelectorAll(".model-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".model-btn").forEach(function(b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    state.currentModel = btn.dataset.model;
+    syncCanvasSizeToBase();
+    render();
+  });
+});
+
+// Tabs
+function setActiveTab(target) {
+  state.activeEditTarget = target;
+  document.querySelectorAll(".tab").forEach(function(t) {
+    t.classList.toggle("active", t.dataset.target === target);
+  });
+  document.getElementById("sisaControls").style.display = target === "sisa" ? "block" : "none";
+  document.getElementById("espaldaControls").style.display = target === "espalda" ? "block" : "none";
+}
+
+document.querySelectorAll(".tab").forEach(function(tab) {
+  tab.addEventListener("click", function() { setActiveTab(tab.dataset.target); });
+});
+
+function setScaleValue(target, newScale, sliderId, labelId, minVal, maxVal) {
+  const clamped = Math.max(minVal, Math.min(maxVal, newScale));
+  state.calib[target].scale = clamped;
+  const pct = Math.round(clamped * 100);
+  document.getElementById(sliderId).value = pct;
+  document.getElementById(labelId).textContent = pct + "%";
+  render();
+}
+
+function setSkewValue(target, newSkew, sliderId, labelId) {
+  const clamped = Math.max(-35, Math.min(35, Math.round(newSkew)));
+  state.calib[target].skewY = clamped;
+  document.getElementById(sliderId).value = clamped;
+  document.getElementById(labelId).textContent = clamped + "°";
+  render();
+}
+
+function setRotValue(target, newRot, sliderId, labelId) {
+  let deg = Math.round(newRot);
+  while (deg > 180) deg -= 360;
+  while (deg < -180) deg += 360;
+  const clamped = Math.max(-30, Math.min(30, deg));
+  state.calib[target].rot = clamped;
+  document.getElementById(sliderId).value = clamped;
+  document.getElementById(labelId).textContent = clamped + "°";
+  render();
+}
+
+function bindSlider(id, labelId, target, prop, suffix, divisor) {
+  const el = document.getElementById(id);
+  const lbl = document.getElementById(labelId);
+  el.value = Math.round(state.calib[target][prop] * divisor);
+  lbl.textContent = el.value + suffix;
+  el.addEventListener("input", function() {
+    const val = parseFloat(el.value);
+    state.calib[target][prop] = val / divisor;
+    lbl.textContent = val + suffix;
+    render();
+  });
+}
+
+bindSlider("sisaScale", "valSisaScale", "sisa", "scale", "%", 100);
+bindSlider("sisaSkew", "valSisaSkew", "sisa", "skewY", "°", 1);
+bindSlider("sisaRot", "valSisaRot", "sisa", "rot", "°", 1);
+bindSlider("espaldaScale", "valEspaldaScale", "espalda", "scale", "%", 100);
+bindSlider("espaldaSkew", "valEspaldaSkew", "espalda", "skewY", "°", 1);
+bindSlider("espaldaRot", "valEspaldaRot", "espalda", "rot", "°", 1);
+
+document.getElementById("sisaScaleMinus").addEventListener("click", function() {
+  setScaleValue("sisa", state.calib.sisa.scale - 0.05, "sisaScale", "valSisaScale", 0.2, 2.5);
+});
+document.getElementById("sisaScalePlus").addEventListener("click", function() {
+  setScaleValue("sisa", state.calib.sisa.scale + 0.05, "sisaScale", "valSisaScale", 0.2, 2.5);
+});
+document.getElementById("sisaScaleReset").addEventListener("click", function() {
+  setScaleValue("sisa", 1.0, "sisaScale", "valSisaScale", 0.2, 2.5);
+});
+
+document.getElementById("espaldaScaleMinus").addEventListener("click", function() {
+  setScaleValue("espalda", state.calib.espalda.scale - 0.05, "espaldaScale", "valEspaldaScale", 0.3, 2.5);
+});
+document.getElementById("espaldaScalePlus").addEventListener("click", function() {
+  setScaleValue("espalda", state.calib.espalda.scale + 0.05, "espaldaScale", "valEspaldaScale", 0.3, 2.5);
+});
+document.getElementById("espaldaScaleReset").addEventListener("click", function() {
+  setScaleValue("espalda", 1.0, "espaldaScale", "valEspaldaScale", 0.3, 2.5);
+});
+
+document.getElementById("saveCalibBtn").addEventListener("click", function() {
+  const toSave = {
+    sisa: state.calib.sisa,
+    espalda: state.calib.espalda,
+    namePos: { freePos: state.name.freePos, x: state.name.x, y: state.name.y }
+  };
+  localStorage.setItem("dtf_cuys_calib_v3", JSON.stringify(toSave));
+  const btn = document.getElementById("saveCalibBtn");
+  btn.textContent = "✅ Guardado";
+  setTimeout(function() { btn.textContent = "💾 Guardar pos."; }, 1500);
+});
+
+function getLogoForZone(zone) {
+  if (state.customLogos[zone] && state.customLogos[zone].img) {
+    return state.customLogos[zone].img;
+  }
+  return state.logoImg;
+}
+
+function updateZoneLogoLabels() {
+  const sisaInfo = document.getElementById("sisaLogoInfo");
+  const espaldaInfo = document.getElementById("espaldaLogoInfo");
+
+  if (state.customLogos.sisa) {
+    sisaInfo.innerHTML = '<span>Propio: <strong>' + state.customLogos.sisa.name + '</strong></span>';
+  } else {
+    sisaInfo.innerHTML = '<span>Origen: Logo general</span>';
+  }
+
+  if (state.customLogos.espalda) {
+    espaldaInfo.innerHTML = '<span>Propio: <strong>' + state.customLogos.espalda.name + '</strong></span>';
+  } else {
+    espaldaInfo.innerHTML = '<span>Origen: Logo general</span>';
+  }
+}
+
+// Carga de Logo General
+document.getElementById("logoInput").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      if (!img.width || !img.height) return;
+      state.logoImg = img;
+      document.getElementById("logoLoadedInfo").textContent = "General: " + file.name;
+      updateZoneLogoLabels();
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Carga de Logo Propio por Zona (Sisa / Espalda)
+function bindZoneLogoLoader(inputId, clearBtnId, zone) {
+  document.getElementById(inputId).addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        if (!img.width || !img.height) return;
+        state.customLogos[zone] = { img: img, name: file.name };
+        updateZoneLogoLabels();
+        render();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById(clearBtnId).addEventListener("click", function() {
+    state.customLogos[zone] = null;
+    document.getElementById(inputId).value = "";
+    updateZoneLogoLabels();
+    render();
+  });
+}
+
+bindZoneLogoLoader("sisaLogoInput", "clearSisaLogoBtn", "sisa");
+bindZoneLogoLoader("espaldaLogoInput", "clearEspaldaLogoBtn", "espalda");
+
+// Carga de las 4 Bases
+document.getElementById("baseFilesInput").addEventListener("change", function(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  files.forEach(function(file) {
+    const cleanName = file.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let matchedModel = null;
+
+    if (cleanName.indexOf("algod") !== -1 && cleanName.indexOf("hombre") !== -1) matchedModel = "Algodón Hombre";
+    else if (cleanName.indexOf("algod") !== -1 && cleanName.indexOf("mujer") !== -1) matchedModel = "Algodón Mujer";
+    else if (cleanName.indexOf("piqu") !== -1 && cleanName.indexOf("hombre") !== -1) matchedModel = "Piqué hombre";
+    else if (cleanName.indexOf("piqu") !== -1 && cleanName.indexOf("mujer") !== -1) matchedModel = "Piqué Mujer";
+    else if (files.length === 1) matchedModel = state.currentModel;
+
+    if (matchedModel) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          state.baseImages[matchedModel] = img;
+          if (!state.baseImages[state.currentModel]) {
+            state.currentModel = matchedModel;
+            document.querySelectorAll(".model-btn").forEach(function(b) {
+              b.classList.toggle("active", b.dataset.model === matchedModel);
+            });
+          }
+          if (matchedModel === state.currentModel) syncCanvasSizeToBase();
+          refreshBaseIndicators();
+          render();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+});
+
+function tryAutoLoadBases() {
+  if (window.location.protocol === "file:") {
+    refreshBaseIndicators();
+    render();
+    return;
+  }
+  Object.keys(MODEL_FILES).forEach(function(modelName) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function() {
+      state.baseImages[modelName] = img;
+      if (modelName === state.currentModel) syncCanvasSizeToBase();
+      refreshBaseIndicators();
+      render();
+    };
+    img.src = encodeURI(MODEL_FILES[modelName]);
+  });
+}
+
+function syncCanvasSizeToBase() {
+  const base = state.baseImages[state.currentModel];
+  if (base && base.width && base.height) {
+    canvas.width = base.width;
+    canvas.height = base.height;
+  }
+}
+
+// Interacción con mouse
+let dragMode = null;
+let dragTarget = null;
+let dragOffset = { x: 0, y: 0 };
+let resizeStart = { dist: 1, scale: 1 };
+let skewStart = { y: 0, skewY: 0 };
+let rotStart = { pointerAngle: 0, rot: 0 };
+
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function distPt(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function pointNearBox(pos, box) {
+  if (!box) return false;
+  return pos.x >= box.minX && pos.x <= box.maxX && pos.y >= box.minY && pos.y <= box.maxY;
+}
+
+function clearCursorClasses() {
+  canvas.classList.remove("dragging", "resizing", "skewing", "rotating");
+}
+
+canvas.addEventListener("mousedown", function(e) {
+  const pos = getCanvasCoords(e);
+  const hitRadius = Math.max(18, canvas.width * 0.015);
+  const activeBox = hitBoxes[state.activeEditTarget];
+
+  if (activeBox && activeBox.scaleHandle && distPt(pos, activeBox.scaleHandle) <= hitRadius) {
+    dragMode = "resize-logo";
+    dragTarget = state.activeEditTarget;
+    resizeStart.dist = Math.max(20, distPt(pos, activeBox.center));
+    resizeStart.scale = state.calib[dragTarget].scale;
+    clearCursorClasses();
+    canvas.classList.add("resizing");
+    return;
+  }
+
+  if (activeBox && activeBox.skewHandle && distPt(pos, activeBox.skewHandle) <= hitRadius) {
+    dragMode = "skew-logo";
+    dragTarget = state.activeEditTarget;
+    skewStart.y = pos.y;
+    skewStart.skewY = state.calib[dragTarget].skewY;
+    clearCursorClasses();
+    canvas.classList.add("skewing");
+    return;
+  }
+
+  if (activeBox && activeBox.rotHandle && distPt(pos, activeBox.rotHandle) <= hitRadius) {
+    dragMode = "rotate-logo";
+    dragTarget = state.activeEditTarget;
+    rotStart.pointerAngle = (Math.atan2(pos.y - activeBox.center.y, pos.x - activeBox.center.x) * 180) / Math.PI;
+    rotStart.rot = state.calib[dragTarget].rot;
+    clearCursorClasses();
+    canvas.classList.add("rotating");
+    return;
+  }
+
+  if (state.name.enabled && hitBoxes.name && pointNearBox(pos, hitBoxes.name)) {
+    setActiveTab("sisa");
+    dragMode = "move-name";
+    dragTarget = "sisa";
+    state.name.freePos = true;
+    dragOffset.x = pos.x - state.name.x * canvas.width;
+    dragOffset.y = pos.y - state.name.y * canvas.height;
+    clearCursorClasses();
+    canvas.classList.add("dragging");
+    return;
+  }
+
+  dragTarget = pos.x < canvas.width * 0.5 ? "sisa" : "espalda";
+  if (dragTarget === "sisa" && !state.showSisaLogo) {
+    return;
+  }
+  setActiveTab(dragTarget);
+  dragMode = "move-logo";
+  dragOffset.x = pos.x - state.calib[dragTarget].x * canvas.width;
+  dragOffset.y = pos.y - state.calib[dragTarget].y * canvas.height;
+  clearCursorClasses();
+  canvas.classList.add("dragging");
+  render();
+});
+
+window.addEventListener("mousemove", function(e) {
+  const pos = getCanvasCoords(e);
+  const hitRadius = Math.max(18, canvas.width * 0.015);
+
+  if (!dragMode) {
+    const activeBox = hitBoxes[state.activeEditTarget];
+    clearCursorClasses();
+    if (activeBox && activeBox.scaleHandle && distPt(pos, activeBox.scaleHandle) <= hitRadius) {
+      canvas.classList.add("resizing");
+    } else if (activeBox && activeBox.skewHandle && distPt(pos, activeBox.skewHandle) <= hitRadius) {
+      canvas.classList.add("skewing");
+    } else if (activeBox && activeBox.rotHandle && distPt(pos, activeBox.rotHandle) <= hitRadius) {
+      canvas.classList.add("rotating");
+    }
+    return;
+  }
+
+  if (dragMode === "move-logo" && dragTarget) {
+    state.calib[dragTarget].x = Math.max(0.05, Math.min(0.95, (pos.x - dragOffset.x) / canvas.width));
+    state.calib[dragTarget].y = Math.max(0.05, Math.min(0.95, (pos.y - dragOffset.y) / canvas.height));
+    render();
+  } else if (dragMode === "resize-logo" && dragTarget) {
+    const box = hitBoxes[dragTarget];
+    if (!box) return;
+    const curDist = Math.max(20, distPt(pos, box.center));
+    const factor = curDist / resizeStart.dist;
+    const minS = dragTarget === "sisa" ? 0.2 : 0.3;
+    const sliderId = dragTarget === "sisa" ? "sisaScale" : "espaldaScale";
+    const labelId = dragTarget === "sisa" ? "valSisaScale" : "valEspaldaScale";
+    setScaleValue(dragTarget, resizeStart.scale * factor, sliderId, labelId, minS, 2.5);
+  } else if (dragMode === "skew-logo" && dragTarget) {
+    const deltaY = pos.y - skewStart.y;
+    const deltaDeg = deltaY / (canvas.height * 0.008);
+    const sliderId = dragTarget === "sisa" ? "sisaSkew" : "espaldaSkew";
+    const labelId = dragTarget === "sisa" ? "valSisaSkew" : "valEspaldaSkew";
+    setSkewValue(dragTarget, skewStart.skewY + deltaDeg, sliderId, labelId);
+  } else if (dragMode === "rotate-logo" && dragTarget) {
+    const box = hitBoxes[dragTarget];
+    if (!box) return;
+    const curAngle = (Math.atan2(pos.y - box.center.y, pos.x - box.center.x) * 180) / Math.PI;
+    const deltaAngle = curAngle - rotStart.pointerAngle;
+    const sliderId = dragTarget === "sisa" ? "sisaRot" : "espaldaRot";
+    const labelId = dragTarget === "sisa" ? "valSisaRot" : "valEspaldaRot";
+    setRotValue(dragTarget, rotStart.rot + deltaAngle, sliderId, labelId);
+  } else if (dragMode === "move-name") {
+    state.name.x = Math.max(0.05, Math.min(0.95, (pos.x - dragOffset.x) / canvas.width));
+    state.name.y = Math.max(0.05, Math.min(0.95, (pos.y - dragOffset.y) / canvas.height));
+    render();
+  }
+});
+
+window.addEventListener("mouseup", function() {
+  dragMode = null;
+  dragTarget = null;
+  clearCursorClasses();
+});
+
+function buildCircularLogoCanvas(zone, img, diameter, zoom) {
+  const buf = zoneCircleBuffers[zone] || document.createElement("canvas");
+  const cCtx = buf.getContext("2d");
+  const size = Math.max(32, Math.min(2048, Math.ceil(diameter)));
+  buf.width = size;
+  buf.height = size;
+  cCtx.clearRect(0, 0, size, size);
+
+  const r = size / 2;
+  cCtx.save();
+  cCtx.beginPath();
+  cCtx.arc(r, r, r, 0, Math.PI * 2);
+  cCtx.clip();
+
+  const aspect = img.height / img.width;
+  let drawW, drawH;
+  if (aspect >= 1) {
+    drawH = size * zoom;
+    drawW = drawH / aspect;
+  } else {
+    drawW = size * zoom;
+    drawH = drawW * aspect;
+  }
+
+  cCtx.drawImage(img, r - drawW / 2, r - drawH / 2, drawW, drawH);
+  cCtx.restore();
+
+  if (state.showGuides && state.circular.ringGuide) {
+    cCtx.save();
+    cCtx.beginPath();
+    cCtx.arc(r, r, Math.max(1, r - 1.5), 0, Math.PI * 2);
+    cCtx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    cCtx.lineWidth = 2;
+    cCtx.setLineDash([5, 4]);
+    cCtx.stroke();
+    cCtx.restore();
+  }
+
+  return buf;
+}
+
+function drawPlaceholderLogo(targetCtx, w, h, isCircular) {
+  targetCtx.save();
+  targetCtx.strokeStyle = "#3b82f6";
+  targetCtx.fillStyle = "rgba(59, 130, 246, 0.12)";
+  targetCtx.lineWidth = 3;
+  targetCtx.setLineDash([8, 5]);
+  if (isCircular) {
+    const r = Math.min(w, h) / 2;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+  } else {
+    targetCtx.fillRect(-w / 2, -h / 2, w, h);
+    targetCtx.strokeRect(-w / 2, -h / 2, w, h);
+  }
+  targetCtx.setLineDash([]);
+  targetCtx.fillStyle = "#1d4ed8";
+  targetCtx.font = "bold 16px sans-serif";
+  targetCtx.textAlign = "center";
+  targetCtx.textBaseline = "middle";
+  targetCtx.fillText("LOGO", 0, 0);
+  targetCtx.restore();
+}
+
+function render() {
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  hitBoxes.sisa = null;
+  hitBoxes.espalda = null;
+  hitBoxes.name = null;
+
+  const base = state.baseImages[state.currentModel];
+
+  if (base) {
+    shirtBuffer.width = W;
+    shirtBuffer.height = H;
+    shirtCtx.save();
+    shirtCtx.setTransform(1, 0, 0, 1, 0, 0);
+    shirtCtx.globalCompositeOperation = "source-over";
+    shirtCtx.clearRect(0, 0, W, H);
+    shirtCtx.drawImage(base, 0, 0, W, H);
+
+    if (state.shirtColor.toLowerCase() !== "#ffffff") {
+      shirtCtx.globalCompositeOperation = "source-in";
+      shirtCtx.fillStyle = state.shirtColor;
+      shirtCtx.fillRect(0, 0, W, H);
+
+      shirtCtx.globalCompositeOperation = "multiply";
+      const hex = state.shirtColor.replace("#", "");
+      const luma = 0.299 * parseInt(hex.substr(0,2),16) + 0.587 * parseInt(hex.substr(2,2),16) + 0.114 * parseInt(hex.substr(4,2),16);
+      if (luma < 70) {
+        shirtCtx.filter = "brightness(1.35) contrast(1.15)";
+      }
+      shirtCtx.drawImage(base, 0, 0, W, H);
+      shirtCtx.filter = "none";
+      shirtCtx.globalCompositeOperation = "source-over";
+    }
+    shirtCtx.restore();
+    ctx.drawImage(shirtBuffer, 0, 0);
+  } else {
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(40, 40, W - 80, H - 80);
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Usá el botón 'Seleccionar archivos' arriba a la izquierda para cargar las 4 remeras", W / 2, H / 2 - 14);
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText("Modelo seleccionado: " + state.currentModel, W / 2, H / 2 + 18);
+  }
+
+  let sisaBottomY = null;
+  if (state.showSisaLogo) {
+    const sisaBox = drawPrintBlock("sisa", W * 0.085);
+    if (sisaBox) sisaBottomY = sisaBox.bottomY;
+  }
+  drawPrintBlock("espalda", W * 0.20);
+  drawNameBlock(sisaBottomY);
+  ctx.restore();
+}
+
+function drawPrintBlock(zone, baseTargetWidth) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const cfg = state.calib[zone];
+  const isCircular = !!state.circular[zone];
+  const zoneLogo = getLogoForZone(zone);
+
+  const cx = cfg.x * W;
+  const cy = cfg.y * H;
+  const rotRad = (cfg.rot * Math.PI) / 180;
+  const skewRad = Math.tan((cfg.skewY * Math.PI) / 180);
+
+  let drawW = baseTargetWidth * cfg.scale;
+  let drawH = drawW * 0.65;
+  if (zoneLogo && zoneLogo.width && zoneLogo.height) {
+    drawH = drawW * (zoneLogo.height / zoneLogo.width);
+  }
+  if (isCircular) {
+    const diam = Math.max(drawW, drawH);
+    drawW = diam;
+    drawH = diam;
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotRad);
+  ctx.transform(1, skewRad, 0, 1, 0, 0);
+
+  if (zoneLogo && zoneLogo.width && zoneLogo.height) {
+    if (isCircular) {
+      const circCanvas = buildCircularLogoCanvas(zone, zoneLogo, drawW, state.circular.zoom);
+      ctx.drawImage(circCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
+    } else {
+      ctx.drawImage(zoneLogo, -drawW / 2, -drawH / 2, drawW, drawH);
+    }
+  } else {
+    drawPlaceholderLogo(ctx, drawW, drawH, isCircular);
+  }
+
+  let scaleScreenPos = null;
+  let skewScreenPos = null;
+  let rotScreenPos = null;
+
+  if (state.activeEditTarget === zone) {
+    const m = ctx.getTransform();
+    const sx = drawW / 2;
+    const sy = drawH / 2;
+    scaleScreenPos = { x: m.a * sx + m.c * sy + m.e, y: m.b * sx + m.d * sy + m.f };
+
+    const kx = drawW / 2;
+    const ky = 0;
+    skewScreenPos = { x: m.a * kx + m.c * ky + m.e, y: m.b * kx + m.d * ky + m.f };
+
+    const rx = drawW / 2;
+    const ry = -drawH / 2;
+    rotScreenPos = { x: m.a * rx + m.c * ry + m.e, y: m.b * rx + m.d * ry + m.f };
+
+    if (state.showGuides) {
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
+    }
+  }
+
+  ctx.restore();
+
+  if (state.showGuides && scaleScreenPos && skewScreenPos && rotScreenPos) {
+    const r = Math.max(7, W * 0.006);
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.arc(scaleScreenPos.x, scaleScreenPos.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#3b82f6";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(skewScreenPos.x, skewScreenPos.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#06b6d4";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(rotScreenPos.x, rotScreenPos.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#a855f7";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  const box = {
+    center: { x: cx, y: cy },
+    minX: cx - drawW * 0.65,
+    maxX: cx + drawW * 0.65,
+    minY: cy - drawH * 0.65,
+    maxY: cy + drawH * 0.65,
+    bottomY: cy + drawH / 2,
+    scaleHandle: scaleScreenPos,
+    skewHandle: skewScreenPos,
+    rotHandle: rotScreenPos
+  };
+
+  hitBoxes[zone] = box;
+  return box;
+}
+
+function drawNameBlock(sisaBottomY) {
+  if (!state.name.enabled || state.name.text.trim() === "") return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const sisaCfg = state.calib.sisa;
+  const spec = getActiveFontSpec();
+  const scaledFontSize = Math.round(state.name.size * (W / 1400));
+
+  if (!state.name.freePos) {
+    state.name.x = sisaCfg.x;
+    if (typeof sisaBottomY === "number") {
+      const scaledOffset = 14 * (W / 1400);
+      state.name.y = (sisaBottomY + scaledOffset) / H;
+    } else {
+      state.name.y = sisaCfg.y;
+    }
+  }
+
+  const nx = state.name.x * W;
+  const ny = state.name.y * H;
+  const rotRad = (sisaCfg.rot * Math.PI) / 180;
+  const skewRad = Math.tan((sisaCfg.skewY * Math.PI) / 180);
+
+  ctx.save();
+  ctx.translate(nx, ny);
+  ctx.rotate(rotRad);
+  ctx.transform(1, skewRad, 0, 1, 0, 0);
+
+  ctx.font = "bold " + scaledFontSize + "px " + spec.family;
+  ctx.fillStyle = state.name.color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText(state.name.text, 0, 0);
+
+  const metrics = ctx.measureText(state.name.text);
+  const textW = Math.max(40, metrics.width);
+  const textH = Math.max(16, scaledFontSize * 1.25);
+
+  if (state.showGuides && state.name.freePos) {
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(-textW / 2 - 4, -2, textW + 8, textH + 4);
+  }
+
+  ctx.restore();
+
+  hitBoxes.name = {
+    minX: nx - textW * 0.65,
+    maxX: nx + textW * 0.65,
+    minY: ny - textH * 0.3,
+    maxY: ny + textH * 1.3
+  };
+}
+
+function downloadCanvasRegion(x, y, w, h, filename) {
+  try {
+    state.showGuides = false;
+    render();
+
+    const out = document.createElement("canvas");
+    out.width = w;
+    out.height = h;
+    out.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = out.toDataURL("image/png");
+    link.click();
+
+    state.showGuides = true;
+    render();
+  } catch (err) {
+    state.showGuides = true;
+    render();
+    alert("Cargá primero los 4 PNG base arriba a la izquierda.");
+  }
+}
+
+function safeSlug(str) {
+  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+}
+
+document.getElementById("dlSisaBtn").addEventListener("click", function() {
+  downloadCanvasRegion(0, 0, Math.floor(canvas.width / 2), canvas.height, "muestra-sisa-" + safeSlug(state.currentModel) + ".png");
+});
+
+document.getElementById("dlEspaldaBtn").addEventListener("click", function() {
+  const half = Math.floor(canvas.width / 2);
+  downloadCanvasRegion(half, 0, canvas.width - half, canvas.height, "muestra-espalda-" + safeSlug(state.currentModel) + ".png");
+});
+
+document.getElementById("dlBothBtn").addEventListener("click", function() {
+  downloadCanvasRegion(0, 0, canvas.width, canvas.height, "muestra-completa-" + safeSlug(state.currentModel) + ".png");
+});
+
+refreshBaseIndicators();
+updateZoneLogoLabels();
+updateFontUI(false);
+tryAutoLoadBases();
+</script>
+</body>
+</html>
